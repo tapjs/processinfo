@@ -100,12 +100,15 @@ export const loadSync: LoadHookSync = (url, context, nextLoad) => {
     const filename = fileURLToPath(url)
     const { ext } = parse(filename)
     if (!ext) {
-      record(url)
-      return {
+      // node can't pick a format from the extension, so if it has not
+      // already found one, say commonjs. Still let it load the source,
+      // because require() needs the hook to return it.
+      const ret = nextLoad(url, {
         ...context,
-        format: 'commonjs',
-        shortCircuit: true,
-      }
+        format: context.format ?? 'commonjs',
+      })
+      record(url, ret.source)
+      return ret
     }
   }
 
