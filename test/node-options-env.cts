@@ -166,14 +166,41 @@ const run = (
   t.end()
 }
 
+const orig = {
+  register: Module.register,
+  registerHooks: (Module as { registerHooks?: unknown }).registerHooks,
+}
+t.teardown(() => {
+  Object.assign(Module, orig)
+})
+
 t.test('no require.register available', t => {
   const { nodeOptionsEnv } = t.mock(
     '../dist/commonjs/node-options-env.js',
     {
-      module: Object.assign(Module, { register: undefined }),
+      module: Object.assign(Module, {
+        register: undefined,
+        registerHooks: undefined,
+      }),
     },
   )
   run(nodeOptionsEnv, t)
+})
+
+t.test('registerHooks without register (no --loader)', t => {
+  const { nodeOptionsEnv } = t.mock(
+    '../dist/commonjs/node-options-env.js',
+    {
+      module: Object.assign(Module, {
+        register: undefined,
+        registerHooks: () => {},
+      }),
+    },
+  )
+  const env = nodeOptionsEnv({ NODE_OPTIONS: '--no-warnings' }, [])
+  t.match(env, `--import=${importURL}`)
+  t.notMatch(env, '--loader')
+  t.end()
 })
 
 t.test('with require.register available', t => {

@@ -66,6 +66,8 @@ for (const loader of ['--import', '--loader']) {
       },
       module: Object.assign(Module, {
         register: loader === '--import' ? () => {} : undefined,
+        // legacy --loader is only used when there are no hooks of any kind
+        ...(loader === '--import' ? {} : { registerHooks: undefined }),
       }),
     })
 
