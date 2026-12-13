@@ -26,8 +26,13 @@ const getKeyValue = (
   }
 }
 
-const useImport = !!(Module as { register?: (...a: any[]) => any })
-  .register
+// Module.register() (and with it, --loader) is being removed from node, so
+// having registerHooks() is enough to use --import.
+const { register, registerHooks } = Module as {
+  register?: (...a: any[]) => any
+  registerHooks?: (...a: any[]) => any
+}
+const useImport = !!(register || registerHooks)
 
 // JUST test if we need to do anything at all with the env.
 // if the loader is set already in the args, even incorrectly, return true
