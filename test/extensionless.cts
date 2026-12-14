@@ -26,6 +26,12 @@ const run = (file: string, cwd = dir) =>
   spawnSync(process.execPath, ['--import', importScript, file], {
     cwd,
     encoding: 'utf8',
+    env: {
+      ...process.env,
+      COLOR: '0',
+      FORCE_COLOR: '0',
+      NO_COLOR: '1',
+    },
   })
 
 // only the synchronous hooks intercept require(), and they are only used
