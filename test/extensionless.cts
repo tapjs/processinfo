@@ -28,19 +28,30 @@ const run = (file: string, cwd = dir) =>
     encoding: 'utf8',
   })
 
-t.test('require() of an extensionless file', async t => {
+// only the synchronous hooks intercept require(), and they are only used
+// on newer node versions (see src/import.mts). Older ones also may not
+// support --import at all.
+const [major = 0, minor = 0] = process.versions.node.split('.').map(Number)
+const skip =
+  !(
+    major > 25 ||
+    (major === 25 && minor >= 1) ||
+    (major === 24 && minor >= 13)
+  ) && 'the synchronous hooks are not used on this node'
+
+t.test('require() of an extensionless file', { skip }, async (t) => {
   const r = run('req.js')
   t.equal(r.status, 0, r.stderr)
   t.match(r.stdout, 'lib extensionless')
 })
 
-t.test('extensionless entry point', async t => {
+t.test('extensionless entry point', { skip }, async (t) => {
   const r = run('bin/main')
   t.equal(r.status, 0, r.stderr)
   t.match(r.stdout, 'main')
 })
 
-t.test('extensionless esm, in a type: module package', async t => {
+t.test('extensionless esm, in a type: module package', { skip }, async (t) => {
   for (const file of ['bin/emain', 'run.js']) {
     const r = run(file, resolve(dir, 'esm'))
     t.equal(r.status, 0, r.stderr)
