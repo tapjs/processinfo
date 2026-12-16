@@ -1,11 +1,14 @@
 delete process.env.__TAPJS_PROCESSINFO_TESTING_NO_REGISTER__
 
+import { spawnSync } from 'node:child_process'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import t from 'tap'
 import type { ProcessInfoNodeData } from '../dist/commonjs/index.js'
 
 const mockUUID = {
   i: 0,
-  v4: () => `uuid-${mockUUID.i++}`,
+  randomUUID: () => `uuid-${mockUUID.i++}`,
 }
 
 t.formatSnapshot = obj => {
@@ -42,7 +45,7 @@ t.formatSnapshot = obj => {
 const requireGetProcessInfo = (t: Tap.Test) =>
   t
     .mock('../dist/commonjs/get-process-info.js', {
-      uuid: mockUUID,
+      'node:crypto': mockUUID,
       '../dist/commonjs/register-env.js': { register: () => {} },
       '../dist/commonjs/register-coverage.js': { register: () => {} },
       '../dist/commonjs/register-process-end.js': { register: () => {} },
@@ -72,6 +75,28 @@ t.teardown(() => {
 const { argv } = process
 t.teardown(() => {
   process.argv = argv
+})
+
+t.test('generates a UUID without global Web Crypto', async t => {
+  const moduleUrl = pathToFileURL(
+    resolve(__dirname, '../dist/esm/get-process-info.js'),
+  ).href
+  const script = `
+    delete globalThis.crypto
+    process.env.__TAPJS_PROCESSINFO_TESTING_NO_REGISTER__ = String(process.pid)
+    const { getProcessInfo } = await import(${JSON.stringify(moduleUrl)})
+    console.log(getProcessInfo().uuid)
+  `
+  const result = spawnSync(
+    process.execPath,
+    ['--input-type=module', '--eval', script],
+    { encoding: 'utf8' },
+  )
+  t.equal(result.status, 0, result.stderr)
+  t.match(
+    result.stdout.trim(),
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+  )
 })
 
 t.test('get the process info', t => {

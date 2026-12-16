@@ -76,8 +76,7 @@
     "node-options-to-argv": "^1.0.0",
     "pirates": "^4.0.5",
     "process-on-spawn": "^1.0.0",
-    "signal-exit": "^4.0.2",
-    "uuid": "^14.0.0"
+    "signal-exit": "^4.0.2"
   },
   "engines": {
     "node": ">=16.17"
@@ -96,7 +95,8 @@
     "ts-node": "^10.9.1",
     "tshy": "^1.11.1",
     "typedoc": "^0.28.19",
-    "typescript": "^5.2.2"
+    "typescript": "^5.2.2",
+    "uuid": "^14.0.0"
   },
   "repository": "https://github.com/tapjs/processinfo",
   "module": "./dist/esm/index.js"
