@@ -5,8 +5,8 @@ const p = process as NodeJS.Process & {
 }
 p.setSourceMapsEnabled(true)
 
+import { randomUUID } from 'node:crypto'
 import { resolve } from 'path'
-import { v4 as uuid } from 'uuid'
 import { getMain } from './get-main.js'
 import { ProcessInfoNodeData } from './process-info-node.js'
 
@@ -54,7 +54,7 @@ export const getProcessInfo = (): ProcessInfoNodeData => {
     pid: p.pid,
     ppid: p.ppid,
     parent: getEnv('parent') || null,
-    uuid: uuid(),
+    uuid: randomUUID(),
     files: [getMain()],
     sources: Object.create(null),
   }
