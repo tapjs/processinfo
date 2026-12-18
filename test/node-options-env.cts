@@ -2,7 +2,7 @@ import t from 'tap'
 import { removePath } from './fixtures/remove-path'
 
 import Module from 'module'
-import { argvToNodeOptions } from 'node-options-to-argv'
+import { argvToNodeOptions, nodeOptionsToArgv } from 'node-options-to-argv'
 
 import { relative, resolve, sep } from 'path'
 import { pathToFileURL } from 'url'
@@ -163,6 +163,51 @@ const run = (
       )
     })
   }
+  t.test('explicit loaders respect option and script boundaries', t => {
+    const env = { NODE_OPTIONS: '--trace-warnings' }
+    const importArg = `--import=${importURL}`
+    const legacyArg = `--loader=${legacyURL}`
+    const withoutAutomaticLoader = argvToNodeOptions(['--trace-warnings'])
+    const withAutomaticLoader = nodeOptionsEnv(env, [])
+    t.equal(
+      nodeOptionsEnv(env, ['--no-warnings', importArg]),
+      withoutAutomaticLoader,
+      'a switch does not consume an import option',
+    )
+    t.equal(
+      nodeOptionsEnv(env, ['--enable-source-maps', '--loader', legacyURL]),
+      withoutAutomaticLoader,
+      'a switch does not consume a loader option with a separate value',
+    )
+    t.equal(
+      nodeOptionsEnv(env, ['--title', 'worker', importArg]),
+      withoutAutomaticLoader,
+      'options with separate values keep consuming those values',
+    )
+    t.equal(
+      nodeOptionsEnv(env, ['--no-warnings', '--', importArg]),
+      withAutomaticLoader,
+      'the argument separator ends option scanning',
+    )
+    t.equal(
+      nodeOptionsEnv(env, ['--title', 'worker', 'script.js', importArg]),
+      withAutomaticLoader,
+      'the script name ends option scanning',
+    )
+    t.same(
+      nodeOptionsToArgv(
+        nodeOptionsEnv(
+          {
+            NODE_OPTIONS: argvToNodeOptions(['--no-warnings', legacyArg]),
+          },
+          [importArg],
+        ),
+      ),
+      ['--no-warnings'],
+      'an explicit import removes a loader after an environment switch',
+    )
+    t.end()
+  })
   t.end()
 }
 
