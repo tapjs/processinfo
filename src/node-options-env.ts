@@ -19,11 +19,10 @@ const getKeyValue = (
   if (arg.includes('=')) {
     const [k, ...rest] = arg.split('=') as [string, ...string[]]
     return [true, k, rest.join('=')]
-  } else if (i < args.length - 1) {
-    return [false, arg, args[i + 1]]
-  } else {
-    return [false, arg, undefined]
   }
+  // A separate long option or the `--` separator is not a value.
+  const value = args[i + 1]
+  return [false, arg, value?.startsWith('--') ? undefined : value]
 }
 
 // Module.register() (and with it, --loader) is being removed from node, so
